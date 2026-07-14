@@ -1310,6 +1310,41 @@ with tab7:
                         mime="text/markdown"
                     )
 
+    st.markdown("<br>", unsafe_allow_html=True)
+    with st.container(border=True):
+        st.subheader("🌍 Geopolitical Cross-Cultural Framing Neutralizer")
+        st.markdown(
+            "Geopolitical narratives are often framed very differently by regional media outlets across the globe. "
+            "Our engine analyzes localized biases and constructs a fully balanced, 'neutralized' international synthesis."
+        )
+        
+        if not st.session_state.cultural_neutralizer:
+            run_neutral = st.button("🌍 Execute Cross-Cultural Bias Analysis", type="primary", key="run_neutralizer_btn")
+        else:
+            run_neutral = st.button("🔄 Re-neutralize Frame Bias", type="secondary", key="run_neutralizer_btn_redo")
+            
+        if run_neutral:
+            with st.spinner("Simulating regional press covers and extracting objective cross-cultural truth..."):
+                neutral_prompt = (
+                    f"Analyze the following news article from three major localized journalistic viewpoints:\n"
+                    f"1. **Western/North-American Outlets:** (Emphasizing democratic procedures, free market, or corporate/legal angles)\n"
+                    f"2. **European/UK Outlets:** (Emphasizing social policy, environmental impact, or public institutional trust)\n"
+                    f"3. **Asian/Global-South Outlets:** (Emphasizing regional sovereignty, national growth, or community stability)\n\n"
+                    f"Contrast these three simulated framing angles, identify localized media biases, and finally construct a 3-sentence **Global Neutralized coverage Synthesis** that represents the most objective, balanced version of the news story.\n\n"
+                    f"Article Content:\n{st.session_state.article_text[:2500]}"
+                )
+                st.session_state.cultural_neutralizer = utils.query_nararouter(
+                    neutral_prompt,
+                    system_prompt="You are a global media editor and international press analyst specializing in framing bias neutralization."
+                )
+                utils.log_activity("Executed Cross-Cultural Frame Neutralizer", "Simulated multi-regional frames and compiled a neutralized media coverage synthesis.")
+                st.rerun()
+                
+        if st.session_state.cultural_neutralizer:
+            st.markdown("---")
+            st.markdown("🌍 **Geopolitical Frame Audit & Neutralized Synthesis:**")
+            st.markdown(st.session_state.cultural_neutralizer)
+
 # ==================== TAB 8: DUAL-ARTICLE COMPARISON ====================
 with tab8:
     if not st.session_state.article_text:
