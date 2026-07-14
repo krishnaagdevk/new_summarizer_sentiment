@@ -959,6 +959,16 @@ with tab4:
                     st.markdown("This dictionary lists specialized terms, acronyms, or complex technical concepts extracted from the article and decodes them into plain English:")
                     st.markdown(st.session_state.jargon_glossary)
                     
+            if st.session_state.entity_relation_map:
+                st.markdown("<br>", unsafe_allow_html=True)
+                with st.container(border=True):
+                    st.subheader("🕸️ Interactive Journalistic Entity Relationship Map")
+                    st.markdown(
+                        "Visualize the critical connections and interactive flow between politicians, organizations, "
+                        "locations, and key concepts extracted from this news story."
+                    )
+                    st.markdown(st.session_state.entity_relation_map)
+                    
             st.markdown("<br>", unsafe_allow_html=True)
             
             # Download center
