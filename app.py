@@ -171,6 +171,10 @@ if "entity_relation_map" not in st.session_state:
     st.session_state.entity_relation_map = ""
 if "cultural_neutralizer" not in st.session_state:
     st.session_state.cultural_neutralizer = ""
+if "echo_chamber_rewrite" not in st.session_state:
+    st.session_state.echo_chamber_rewrite = ""
+if "selected_echo_style" not in st.session_state:
+    st.session_state.selected_echo_style = "Sensationalist Red-Top Tabloid 📰"
 
 # SIDEBAR: API configuration loaded silently
 env_api_key = os.environ.get("NARAROUTER_API_KEY", "")
@@ -202,6 +206,7 @@ if st.sidebar.button("💡 Load Preloaded News Article", type="primary", width="
     st.session_state.highlighted_html = ""
     st.session_state.entity_relation_map = ""
     st.session_state.cultural_neutralizer = ""
+    st.session_state.echo_chamber_rewrite = ""
     st.session_state.chat_history = []
     utils.log_activity("Loaded Preloaded Article", "Loaded preloaded space exploration news article (NASA Space Exploration) via sidebar shortcut")
     st.sidebar.success("✅ Space Discovery Article loaded!")
@@ -299,6 +304,7 @@ with tab1:
                             st.session_state.highlighted_html = ""
                             st.session_state.entity_relation_map = ""
                             st.session_state.cultural_neutralizer = ""
+                            st.session_state.echo_chamber_rewrite = ""
                             st.session_state.chat_history = []
                             utils.log_activity("Scraped Article URL", f"Successfully scraped URL: {url_input}")
                             st.success("✅ Scraped successfully!")
@@ -332,6 +338,7 @@ with tab1:
                     st.session_state.highlighted_html = ""
                     st.session_state.entity_relation_map = ""
                     st.session_state.cultural_neutralizer = ""
+                    st.session_state.echo_chamber_rewrite = ""
                     st.session_state.chat_history = []
                     utils.log_activity("Manually Pasted Text", f"Imported manual article text ({len(text_input.strip().split())} words)")
                     st.success("✅ Text saved successfully!")
@@ -1215,6 +1222,53 @@ with tab6:
                     if st.session_state.factcheck_queries:
                         st.markdown("---")
                         st.markdown(st.session_state.factcheck_queries)
+
+            st.markdown("<br>", unsafe_allow_html=True)
+            with st.container(border=True):
+                st.subheader("🎭 The Stylistic Rewriter & Echo-Chamber Simulator")
+                st.markdown(
+                    "Observe how the exact same factual event can be framed to create completely distinct narratives. "
+                    "Select a target journalistic style below to run the real-time simulation."
+                )
+                
+                selected_style = st.selectbox(
+                    "Select Target Editorial Style:",
+                    [
+                        "Sensationalist Red-Top Tabloid 📰", 
+                        "Dense Intellectual Journal 🎓", 
+                        "Wall Street Corporate Wire 💼", 
+                        "Satirical News Comedy 🎭"
+                    ],
+                    key="news_style_rewrite_dropdown"
+                )
+                
+                run_rewrite = st.button("🎭 Simulate Stylistic Rewrite", type="primary", key="run_style_rewrite_btn")
+                
+                if run_rewrite:
+                    st.session_state.selected_echo_style = selected_style
+                    with st.spinner(f"Drafting style simulation for: {selected_style}..."):
+                        rewrite_prompt = (
+                            f"Rewrite the following news article to match exactly this editorial style archetype:\n"
+                            f"Style: {selected_style}\n\n"
+                            f"Guidelines:\n"
+                            f"- Tabloid: Exaggerate everything, use capitalizations, heavy emotional trigger words, sensational quotes.\n"
+                            f"- Academic Journal: Extremely dry, passive voice, highly structured with research methodology phrasing, completely unemotional.\n"
+                            f"- Corporate Wire: Frames every aspect around share price, capital risk, mergers, asset metrics, and legal compliance.\n"
+                            f"- Satirical Comedy: Highly witty, deadpan political humor, poking fun at the primary subjects or entities in the article.\n\n"
+                            f"Draft a compelling, beautifully formatted news summary in that exact style. Keep it under 250 words.\n\n"
+                            f"Article Content:\n{st.session_state.article_text[:2000]}"
+                        )
+                        st.session_state.echo_chamber_rewrite = utils.query_nararouter(
+                            rewrite_prompt,
+                            system_prompt=f"You are a master stylistic editor capable of replicating distinct journalistic style templates perfectly."
+                        )
+                        utils.log_activity("Executed Stylistic Rewrite", f"Simulated editorial framing for '{selected_style}'")
+                        st.rerun()
+                        
+                if st.session_state.echo_chamber_rewrite:
+                    st.markdown("---")
+                    st.markdown(f"🎭 **Simulated Editorial Outcome ({st.session_state.selected_echo_style}):**")
+                    st.markdown(st.session_state.echo_chamber_rewrite)
 
 # ==================== TAB 7: TRANSLATION HUB ====================
 with tab7:
